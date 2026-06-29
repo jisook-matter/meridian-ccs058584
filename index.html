@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meridian — Semaphore Park Flood Intelligence Pilot · CCS058584</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Space+Mono:wght@400;700&family=Archivo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0a1416;
+  --abyss:#06181d;
+  --deep:#0c2730;
+  --tide:#0e3a44;
+  --surf:#12707f;
+  --aqua:#3fc7d4;
+  --aqua-bright:#5ef0fb;
+  --foam:#d9f6f8;
+  --sand:#f4efe4;
+  --paper:#fbf8f1;
+  --amber:#f4a13a;
+  --amber-deep:#d97919;
+  --coral:#ff5a4d;
+  --coral-deep:#d83121;
+  --lime:#9fd84a;
+  --muted:#7d9aa0;
+  --line:rgba(63,199,212,.16);
+  --line-strong:rgba(63,199,212,.34);
+  --shadow:0 24px 60px -20px rgba(0,0,0,.55);
+  --grid: linear-gradient(rgba(63,199,212,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(63,199,212,.05) 1px, transparent 1px);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Archivo',sans-serif;
+  background:
+    radial-gradient(1200px 600px at 78% -8%, rgba(63,199,212,.14), transparent 60%),
+    radial-gradient(900px 500px at -5% 18%, rgba(244,161,58,.08), transparent 55%),
+    var(--abyss);
+  color:var(--foam);
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+.wrap{max-width:1320px;margin:0 auto;padding:0 28px}
+
+/* ---------- top utility bar ---------- */
+.util{
+  border-bottom:1px solid var(--line);
+  background:rgba(6,24,29,.7);
+  backdrop-filter:blur(10px);
+  position:sticky;top:0;z-index:60;
+}
+.util-inner{display:flex;align-items:center;justify-content:space-between;height:56px;gap:18px}
+.brand{display:flex;align-items:center;gap:13px;cursor:default}
+.brand-mark{
+  width:34px;height:34px;border-radius:9px;position:relative;flex:0 0 auto;
+  background:linear-gradient(150deg,var(--surf),var(--aqua));
+  box-shadow:0 0 0 1px rgba(94,240,251,.3), 0 6px 20px -6px rgba(63,199,212,.7);
+  overflow:hidden;
+}
+.brand-mark::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(115deg,transparent 0 5px,rgba(6,24,29,.32) 5px 6px);}
+.brand-mark::after{content:"";position:absolute;left:0;right:0;bottom:0;height:42%;
+  background:var(--abyss);clip-path:polygon(0 60%,12% 38%,26% 56%,40% 30%,54% 52%,68% 26%,82% 50%,100% 32%,100% 100%,0 100%);
+  opacity:.9;}
+.brand-name{font-family:'Fraunces';font-weight:600;font-size:21px;letter-spacing:.3px;line-height:1}
+.brand-name small{display:block;font-family:'Space Mono';font-weight:400;font-size:9.5px;letter-spacing:3px;color:var(--aqua);margin-top:3px;text-transform:uppercase}
+.util-right{display:flex;align-items:center;gap:22px;font-family:'Space Mono';font-size:11px;color:var(--muted)}
+.util-right .live{display:flex;align-items:center;gap:7px;color:var(--foam)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(159,216,74,.7);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(159,216,74,.6)}70%{box-shadow:0 0 0 9px rgba(159,216,74,0)}100%{box-shadow:0 0 0 0 rgba(159,216,74,0)}}
+.tag{padding:4px 10px;border:1px solid var(--line-strong);border-radius:999px;letter-spacing:1.5px;text-transform:uppercase;font-size:9.5px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;padding:62px 0 38px;border-bottom:1px solid var(--line)}
+.hero-bg{position:absolute;inset:0;background-image:var(--grid);background-size:46px 46px;
+  mask:linear-gradient(180deg,rgba(0,0,0,.6),transparent 80%);opacity:.5;pointer-events:none}
+.eyebrow{font-family:'Space Mono';font-size:11px;letter-spacing:4px;text-transform:uppercase;color:var(--aqua);margin-bottom:18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.eyebrow span:nth-child(2){color:var(--muted)}
+.hero h1{font-family:'Fraunces';font-weight:600;font-size:clamp(38px,5.4vw,72px);line-height:.98;letter-spacing:-.5px;max-width:16ch}
+.hero h1 em{font-style:italic;color:var(--aqua-bright)}
+.hero-sub{margin-top:22px;max-width:62ch;font-size:17px;line-height:1.6;color:#bfe4e7}
+.hero-meta{margin-top:32px;display:flex;gap:38px;flex-wrap:wrap}
+.hero-meta div{font-family:'Space Mono'}
+.hero-meta dt{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.hero-meta dd{font-size:15px;color:var(--foam)}
+.hero-meta dd b{color:var(--aqua)}
+
+/* ---------- nav tabs ---------- */
+.tabs{position:sticky;top:56px;z-index:55;background:rgba(6,24,29,.82);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.tabs-inner{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.tabs-inner::-webkit-scrollbar{display:none}
+.tab{
+  appearance:none;background:none;border:none;cursor:pointer;
+  font-family:'Archivo';font-weight:600;font-size:13.5px;letter-spacing:.2px;
+  color:var(--muted);padding:17px 18px;white-space:nowrap;position:relative;transition:color .2s;
+}
+.tab:hover{color:var(--foam)}
+.tab.active{color:var(--aqua-bright)}
+.tab.active::after{content:"";position:absolute;left:18px;right:18px;bottom:0;height:2px;background:var(--aqua-bright);border-radius:2px 2px 0 0;box-shadow:0 0 12px var(--aqua)}
+.tab small{display:inline-block;font-family:'Space Mono';font-size:9px;color:var(--surf);margin-left:6px;vertical-align:1px}
+
+/* ---------- panels ---------- */
+.panel{display:none;padding:40px 0 80px;animation:fade .45s ease}
+.panel.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+.sec-head h2{font-family:'Fraunces';font-weight:600;font-size:30px;letter-spacing:-.3px}
+.sec-head h2 .num{font-family:'Space Mono';font-size:13px;color:var(--surf);margin-right:12px;vertical-align:5px}
+.sec-head p{color:var(--muted);font-size:13.5px;max-width:46ch;text-align:right;line-height:1.55}
+
+/* ---------- cards ---------- */
+.card{background:linear-gradient(165deg,rgba(14,58,68,.55),rgba(8,24,29,.4));border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;overflow:hidden}
+.card.glow::before{content:"";position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--aqua),transparent)}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,1fr)}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g4{grid-template-columns:repeat(4,1fr)}
+.span2{grid-column:span 2}
+@media(max-width:980px){.g3,.g4{grid-template-columns:repeat(2,1fr)}.span2{grid-column:span 2}.sec-head p{text-align:left}}
+@media(max-width:620px){.g2,.g3,.g4{grid-template-columns:1fr}.span2{grid-column:span 1}.hero-meta{gap:22px}}
+
+/* ---------- KPI ---------- */
+.kpi .lbl{font-family:'Space Mono';font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted)}
+.kpi .val{font-family:'Fraunces';font-weight:600;font-size:42px;line-height:1;margin:10px 0 4px;color:var(--foam)}
+.kpi .val em{font-size:18px;font-style:normal;color:var(--aqua);font-family:'Space Mono'}
+.kpi .delta{font-family:'Space Mono';font-size:11px}
+.up{color:var(--lime)}.down{color:var(--coral)}.flat{color:var(--muted)}
+
+/* ---------- live map / site ---------- */
+.stage{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line-strong);min-height:430px;
+  background:
+    radial-gradient(420px 280px at 30% 35%, rgba(18,112,127,.4), transparent 70%),
+    linear-gradient(160deg,#0a2731,#071b21);
+}
+.stage svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{position:absolute;left:16px;bottom:16px;display:flex;flex-direction:column;gap:7px;font-family:'Space Mono';font-size:10.5px;background:rgba(6,24,29,.78);padding:12px 14px;border:1px solid var(--line);border-radius:11px;backdrop-filter:blur(6px)}
+.legend .row{display:flex;align-items:center;gap:9px}
+.swatch{width:11px;height:11px;border-radius:3px}
+.site-badge{position:absolute;right:16px;top:16px;background:rgba(6,24,29,.8);border:1px solid var(--line);border-radius:11px;padding:13px 16px;backdrop-filter:blur(6px);max-width:230px}
+.site-badge h4{font-family:'Space Mono';font-size:10px;letter-spacing:2px;color:var(--aqua);text-transform:uppercase;margin-bottom:8px}
+.site-badge p{font-size:12.5px;line-height:1.5;color:#bfe4e7}
+
+.node{cursor:pointer}
+.node-core{transition:r .3s}
+.node:hover .node-core{r:9}
+.ripple{transform-box:fill-box;transform-origin:center;animation:ripple 3s ease-out infinite}
+@keyframes ripple{0%{r:6;opacity:.55}100%{r:26;opacity:0}}
+
+/* sensor list */
+.slist{display:flex;flex-direction:column;gap:9px;max-height:430px;overflow:auto;padding-right:4px}
+.slist::-webkit-scrollbar{width:6px}.slist::-webkit-scrollbar-thumb{background:var(--line-strong);border-radius:3px}
+.srow{display:flex;align-items:center;gap:12px;padding:11px 13px;border:1px solid var(--line);border-radius:11px;background:rgba(8,24,29,.4);transition:.2s;cursor:pointer}
+.srow:hover{border-color:var(--line-strong);background:rgba(14,58,68,.5)}
+.srow .pip{width:9px;height:9px;border-radius:50%;flex:0 0 auto}
+.srow .nm{font-weight:600;font-size:13px}
+.srow .sub{font-family:'Space Mono';font-size:10px;color:var(--muted)}
+.srow .rd{margin-left:auto;text-align:right}
+.srow .rd b{font-family:'Fraunces';font-size:18px}
+.srow .rd small{font-family:'Space Mono';font-size:9.5px;color:var(--muted);display:block}
+
+/* ---------- alert console ---------- */
+.console{font-family:'Space Mono';font-size:12px;background:var(--ink);border:1px solid var(--line);border-radius:13px;padding:18px;height:320px;overflow:auto;line-height:1.7}
+.console::-webkit-scrollbar{width:6px}.console::-webkit-scrollbar-thumb{background:var(--line-strong)}
+.logline{opacity:0;animation:slidein .4s forwards}
+@keyframes slidein{to{opacity:1}}
+.logline .t{color:var(--surf)}
+.logline.info .m{color:#bfe4e7}
+.logline.warn .m{color:var(--amber)}
+.logline.crit .m{color:var(--coral);font-weight:700}
+.logline.ok .m{color:var(--lime)}
+.logline .src{color:var(--aqua);}
+
+/* alert tiers */
+.tiers{display:flex;flex-direction:column;gap:12px}
+.tier{display:grid;grid-template-columns:54px 1fr;gap:14px;align-items:center;padding:14px;border-radius:12px;border:1px solid var(--line);background:rgba(8,24,29,.4)}
+.tier .lvl{font-family:'Fraunces';font-weight:700;font-size:30px;text-align:center;line-height:1}
+.tier h5{font-size:14px;margin-bottom:3px}
+.tier p{font-size:12px;color:var(--muted);line-height:1.5}
+.tier.t1{border-left:3px solid var(--lime)} .tier.t1 .lvl{color:var(--lime)}
+.tier.t2{border-left:3px solid var(--amber)} .tier.t2 .lvl{color:var(--amber)}
+.tier.t3{border-left:3px solid var(--coral)} .tier.t3 .lvl{color:var(--coral)}
+
+/* ---------- nemotron module ---------- */
+.cam{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line-strong);aspect-ratio:16/10;
+  background:linear-gradient(180deg,#16323b 0%,#0c2128 55%,#0a1c22 100%)}
+.cam .sky{position:absolute;inset:0 0 46% 0;background:linear-gradient(180deg,#2a4751,#1a3640)}
+.cam .road{position:absolute;left:0;right:0;bottom:0;height:54%;background:linear-gradient(180deg,#33474d,#1b2c31);
+  clip-path:polygon(0 22%,100% 0,100% 100%,0 100%)}
+.cam .water{position:absolute;left:0;right:0;bottom:0;height:0%;
+  background:linear-gradient(180deg,rgba(63,199,212,.42),rgba(18,112,127,.62));
+  border-top:1px solid rgba(94,240,251,.6);transition:height 1.1s ease;backdrop-filter:blur(1px)}
+.cam .water::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 28px,rgba(255,255,255,.05) 28px 30px);animation:flow 6s linear infinite}
+@keyframes flow{to{background-position:60px 0}}
+.scan{position:absolute;inset:0;pointer-events:none}
+.bbox{position:absolute;border:1.5px solid var(--lime);border-radius:3px;font-family:'Space Mono';font-size:9px;color:#06181d;}
+.bbox b{position:absolute;top:-15px;left:-1px;background:var(--lime);padding:1px 5px;border-radius:3px 3px 3px 0;white-space:nowrap;font-weight:700}
+.bbox.veh{border-color:var(--aqua-bright)}.bbox.veh b{background:var(--aqua-bright)}
+.bbox.haz{border-color:var(--coral)}.bbox.haz b{background:var(--coral);color:#fff}
+.cam-hud{position:absolute;top:11px;left:11px;font-family:'Space Mono';font-size:10px;display:flex;gap:8px;flex-wrap:wrap}
+.cam-hud span{background:rgba(6,24,29,.7);border:1px solid var(--line);padding:3px 8px;border-radius:6px;backdrop-filter:blur(4px)}
+.cam-hud .rec{color:var(--coral)}
+.cam-foot{position:absolute;bottom:11px;left:11px;right:11px;display:flex;justify-content:space-between;font-family:'Space Mono';font-size:10px;color:var(--foam)}
+.cam-foot span{background:rgba(6,24,29,.7);padding:3px 8px;border-radius:6px;border:1px solid var(--line)}
+
+.infer{display:flex;flex-direction:column;gap:10px}
+.infer .ir{display:flex;align-items:center;gap:10px;font-family:'Space Mono';font-size:12px}
+.infer .ir .bar{flex:1;height:7px;border-radius:4px;background:rgba(63,199,212,.12);overflow:hidden}
+.infer .ir .fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--surf),var(--aqua-bright));transition:width 1s}
+.infer .ir .pc{width:42px;text-align:right;color:var(--aqua)}
+.infer .ir .nl{width:128px}
+
+.spec{display:flex;flex-direction:column;gap:0}
+.spec .sr{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.spec .sr:last-child{border:none}
+.spec .sr .k{color:var(--muted)}
+.spec .sr .v{font-family:'Space Mono';font-size:12px;text-align:right;color:var(--foam)}
+.spec .sr .v b{color:var(--aqua)}
+
+/* ---------- pipeline ---------- */
+.pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:0;align-items:stretch;margin-top:8px}
+.pstep{position:relative;padding:18px 16px;border:1px solid var(--line);background:rgba(8,24,29,.4);}
+.pstep:first-child{border-radius:13px 0 0 13px}.pstep:last-child{border-radius:0 13px 13px 0}
+.pstep+.pstep{border-left:none}
+.pstep .pn{font-family:'Space Mono';font-size:10px;color:var(--surf)}
+.pstep h5{font-size:14px;margin:7px 0 6px;font-family:'Fraunces';font-weight:600}
+.pstep p{font-size:11.5px;color:var(--muted);line-height:1.5}
+.pstep .arrow{position:absolute;right:-9px;top:50%;transform:translateY(-50%);z-index:3;color:var(--aqua);font-size:16px}
+@media(max-width:780px){.pipe{grid-template-columns:1fr}.pstep{border-radius:0!important;border-left:1px solid var(--line)!important}.pstep .arrow{display:none}}
+
+/* ---------- integration grid ---------- */
+.intg{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:rgba(8,24,29,.4)}
+.intg .ico{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font-family:'Space Mono';font-weight:700;font-size:13px;flex:0 0 auto;background:linear-gradient(150deg,var(--tide),var(--surf));color:var(--foam)}
+.intg h5{font-size:13.5px}
+.intg p{font-size:11px;color:var(--muted);font-family:'Space Mono'}
+.intg .st{margin-left:auto;font-family:'Space Mono';font-size:9px;letter-spacing:1px;text-transform:uppercase;padding:3px 8px;border-radius:999px}
+.st.on{color:var(--lime);border:1px solid rgba(159,216,74,.4)}
+.st.dev{color:var(--amber);border:1px solid rgba(244,161,58,.4)}
+
+/* ---------- eval / compliance ---------- */
+.crit{display:flex;flex-direction:column;gap:14px}
+.critrow .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:7px}
+.critrow .top h5{font-size:14px}
+.critrow .top .w{font-family:'Space Mono';font-size:12px;color:var(--aqua)}
+.critrow .track{height:9px;border-radius:5px;background:rgba(63,199,212,.1);overflow:hidden}
+.critrow .meter{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--surf),var(--aqua-bright))}
+.critrow p{font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+.checklist{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:620px){.checklist{grid-template-columns:1fr}}
+.chk{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:rgba(8,24,29,.35)}
+.chk .b{width:18px;height:18px;border-radius:5px;background:linear-gradient(150deg,var(--surf),var(--aqua));display:grid;place-items:center;color:var(--abyss);font-weight:800;font-size:12px;flex:0 0 auto}
+.chk code{font-family:'Space Mono';font-size:10px;color:var(--surf);margin-left:auto}
+
+/* ---------- pricing ---------- */
+.ptable{width:100%;border-collapse:collapse;font-size:13.5px}
+.ptable th{text-align:left;font-family:'Space Mono';font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);padding:12px 14px;border-bottom:1px solid var(--line-strong)}
+.ptable td{padding:13px 14px;border-bottom:1px solid var(--line)}
+.ptable td.r{text-align:right;font-family:'Space Mono'}
+.ptable tr:hover td{background:rgba(14,58,68,.3)}
+.ptable .tot td{border-top:2px solid var(--line-strong);border-bottom:none;font-weight:700}
+.ptable .tot td.r{color:var(--aqua);font-size:15px}
+.phase-pill{display:inline-block;font-family:'Space Mono';font-size:9px;letter-spacing:1px;padding:2px 8px;border-radius:999px;border:1px solid var(--line-strong);color:var(--aqua);margin-bottom:2px}
+
+/* gantt */
+.gantt{display:flex;flex-direction:column;gap:7px;font-size:12px}
+.gbar{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center}
+.gbar .gl{color:#bfe4e7;font-size:12.5px}
+.gtrack{position:relative;height:24px;background:rgba(63,199,212,.06);border-radius:6px;overflow:hidden}
+.gfill{position:absolute;top:3px;bottom:3px;border-radius:5px;background:linear-gradient(90deg,var(--surf),var(--aqua));display:flex;align-items:center;padding-left:9px;font-family:'Space Mono';font-size:9.5px;color:var(--abyss);font-weight:700;white-space:nowrap}
+.gfill.amb{background:linear-gradient(90deg,var(--amber-deep),var(--amber))}
+.gfill.lim{background:linear-gradient(90deg,#5a8a1f,var(--lime))}
+.gaxis{display:grid;grid-template-columns:200px 1fr;gap:14px;font-family:'Space Mono';font-size:9px;color:var(--muted);margin-top:4px}
+.gaxis .ax{display:grid;grid-template-columns:repeat(12,1fr)}
+@media(max-width:620px){.gbar,.gaxis{grid-template-columns:110px 1fr}}
+
+/* buttons */
+.btn{appearance:none;cursor:pointer;font-family:'Archivo';font-weight:600;font-size:13px;border-radius:10px;padding:11px 18px;border:1px solid var(--line-strong);background:rgba(14,58,68,.5);color:var(--foam);transition:.2s;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--aqua);background:rgba(18,112,127,.45)}
+.btn.primary{background:linear-gradient(150deg,var(--surf),var(--aqua));color:var(--abyss);border:none}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.coral{background:linear-gradient(150deg,var(--coral-deep),var(--coral));color:#fff;border:none}
+
+.note{font-family:'Space Mono';font-size:11px;color:var(--muted);line-height:1.6;border-left:2px solid var(--line-strong);padding-left:14px}
+.lead{font-size:15px;line-height:1.65;color:#cfeaec;max-width:70ch}
+.kgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+@media(max-width:620px){.kgrid{grid-template-columns:1fr}}
+.k2{font-family:'Space Mono';font-size:11px;color:var(--muted)}
+.k2 b{display:block;font-family:'Fraunces';font-size:24px;color:var(--foam);margin-bottom:2px}
+
+footer{border-top:1px solid var(--line);padding:34px 0;font-family:'Space Mono';font-size:11px;color:var(--muted);line-height:1.7}
+footer b{color:var(--foam)}
+.disclaim{margin-top:14px;font-size:10px;opacity:.8}
+.hl{color:var(--aqua-bright)}
+</style>
+</head>
+<body>
+
+<!-- UTILITY BAR -->
+<div class="util">
+  <div class="wrap util-inner">
+    <div class="brand">
+      <div class="brand-mark"></div>
+      <div class="brand-name">Meridian<small>Flood Intelligence</small></div>
+    </div>
+    <div class="util-right">
+      <span class="tag">CCS058584</span>
+      <span class="live"><span class="dot"></span> Semaphore Park · LIVE</span>
+      <span id="clock">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="hero-bg"></div>
+  <div class="wrap">
+    <div class="eyebrow">
+      <span>City of Charles Sturt · Pilot Demonstrator</span>
+      <span>West Lakes Catchment</span>
+      <span>v1.4 · Matter IO</span>
+    </div>
+    <h1>Real-time flood detection &amp; community alerting for <em>Recreation &amp; Victoria Parade</em>.</h1>
+    <p class="hero-sub">Meridian fuses edge water-level sensing, predictive Bureau of Meteorology &amp; Google FloodHub forecasting, and on-device <b>NVIDIA Nemotron</b> video analytics into a single sovereign platform — turning a flood-prone intersection into an early-warning asset for residents, Council and SES.</p>
+    <dl class="hero-meta">
+      <div><dt>Pilot Site</dt><dd>Semaphore Park · <b>1% AEP floodplain</b></dd></div>
+      <div><dt>Phase</dt><dd>Pilot + <b>12-month</b> evaluation</dd></div>
+      <div><dt>Detection latency</dt><dd><b>&lt; 8 sec</b> sensor→alert</dd></div>
+      <div><dt>Comms</dt><dd>LoRaWAN + NB-IoT failover</dd></div>
+    </dl>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <div class="wrap tabs-inner" id="tabbar">
+    <button class="tab active" data-p="ops">Live Operations</button>
+    <button class="tab" data-p="nemotron">Nemotron Vision <small>NEW</small></button>
+    <button class="tab" data-p="predict">Predictive &amp; Alerts</button>
+    <button class="tab" data-p="data">Data &amp; Integration <small>C4</small></button>
+    <button class="tab" data-p="solution">Solution &amp; Quality <small>C6</small></button>
+    <button class="tab" data-p="delivery">Methodology <small>C2</small></button>
+    <button class="tab" data-p="pricing">Pricing <small>D1–D3</small></button>
+    <button class="tab" data-p="eval">Tender Fit</button>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- ============ LIVE OPERATIONS ============ -->
+<section class="panel active" id="ops">
+  <div class="sec-head">
+    <h2><span class="num">01</span>Live Operations</h2>
+    <p>A unified situational picture of the pilot intersection — every sensor, camera and forecast on one canvas.</p>
+  </div>
+
+  <div class="grid g4" style="margin-bottom:18px">
+    <div class="card glow kpi"><div class="lbl">Pit Water Level</div><div class="val" id="kLevel">0.18 <em>m</em></div><div class="delta up" id="kLevelD">▲ 0.04 m / 15 min</div></div>
+    <div class="card glow kpi"><div class="lbl">Rainfall Intensity</div><div class="val" id="kRain">12 <em>mm/h</em></div><div class="delta up" id="kRainD">▲ rising · BoM radar</div></div>
+    <div class="card glow kpi"><div class="lbl">Flood Risk Index</div><div class="val" id="kRisk">38<em>/100</em></div><div class="delta flat" id="kRiskD">● Tier 1 — Watch</div></div>
+    <div class="card glow kpi"><div class="lbl">Sensors Online</div><div class="val" id="kSens">9<em>/9</em></div><div class="delta up">▲ 99.94% uptime 30d</div></div>
+  </div>
+
+  <div class="grid g3">
+    <div class="span2 card" style="padding:0">
+      <div class="stage">
+        <svg viewBox="0 0 600 430" preserveAspectRatio="xMidYMid slice" id="mapSvg">
+          <!-- catchment flow lines -->
+          <g stroke="rgba(63,199,212,.18)" fill="none" stroke-width="1.4">
+            <path d="M-20 120 C 140 150, 240 90, 380 140 S 560 170, 640 130"/>
+            <path d="M-20 220 C 120 240, 260 200, 360 250 S 540 280, 640 240"/>
+            <path d="M-20 320 C 160 350, 280 300, 400 340 S 560 360, 640 330"/>
+          </g>
+          <!-- roads -->
+          <g stroke="rgba(125,154,160,.4)" stroke-width="22" stroke-linecap="round">
+            <line x1="60" y1="300" x2="540" y2="250"/>
+            <line x1="300" y1="40" x2="330" y2="400"/>
+          </g>
+          <g stroke="rgba(125,154,160,.14)" stroke-width="22" stroke-linecap="round" stroke-dasharray="2 18">
+            <line x1="60" y1="300" x2="540" y2="250"/>
+            <line x1="300" y1="40" x2="330" y2="400"/>
+          </g>
+          <text x="120" y="290" fill="#7d9aa0" font-family="Space Mono" font-size="11" transform="rotate(-6 120 290)">RECREATION PDE</text>
+          <text x="338" y="120" fill="#7d9aa0" font-family="Space Mono" font-size="11" transform="rotate(88 338 120)">VICTORIA PDE</text>
+          <!-- node group injected by JS -->
+          <g id="nodes"></g>
+        </svg>
+        <div class="site-badge">
+          <h4>◷ Pilot Intersection</h4>
+          <p>Recreation Pde × Victoria Pde, Semaphore Park. 9 detection points across SEPs, kerb/culvert and SAPN stobie-pole mounts.</p>
+        </div>
+        <div class="legend">
+          <div class="row"><span class="swatch" style="background:var(--lime)"></span> Nominal</div>
+          <div class="row"><span class="swatch" style="background:var(--amber)"></span> Elevated</div>
+          <div class="row"><span class="swatch" style="background:var(--coral)"></span> Critical</div>
+          <div class="row"><span class="swatch" style="background:var(--aqua-bright)"></span> Nemotron camera</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px">Sensor Network</h4>
+        <span class="note" style="border:none;padding:0">SensAI · 9 nodes</span>
+      </div>
+      <div class="slist" id="sensorList"></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card span2">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">15-minute level &amp; rainfall trend</h4>
+      <p class="note" style="margin-bottom:14px">Pit water level (aqua) against rainfall intensity (amber). Predicted band derived from BoM radar nowcast + FloodHub.</p>
+      <svg viewBox="0 0 760 220" style="width:100%;height:auto" id="trend"></svg>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Now</h4>
+      <div class="kgrid" style="grid-template-columns:1fr">
+        <div class="k2"><b id="nowETA">2h 10m</b>Time to Tier-2 threshold at current trend</div>
+        <div class="k2"><b id="nowVeh">14</b>Vehicles / 5 min through intersection (Nemotron)</div>
+        <div class="k2"><b>0</b>Hazards detected in last hour</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NEMOTRON ============ -->
+<section class="panel" id="nemotron">
+  <div class="sec-head">
+    <h2><span class="num">02</span>Nemotron Edge Video Analytics</h2>
+    <p>An on-device vision layer that sees what a water-level sensor cannot — surface sheeting, stalled vehicles, debris and people entering floodwater.</p>
+  </div>
+
+  <p class="lead" style="margin-bottom:24px">Where a pit sensor reports a number, a camera reports <span class="hl">context</span>. Meridian runs <b>NVIDIA Nemotron 3 Nano Omni</b> — a unified vision-audio-language model — directly on an <b>NVIDIA Jetson</b> module at the pole. It interprets the scene in natural language, raising the confidence of every alert and eliminating false positives from a blocked or fogged lens, all without streaming raw footage off-site.</p>
+
+  <div class="grid g2">
+    <div class="card" style="padding:14px">
+      <div class="cam" id="cam">
+        <div class="sky"></div>
+        <div class="road"></div>
+        <div class="water" id="camWater"></div>
+        <div class="scan" id="scan"></div>
+        <div class="cam-hud">
+          <span class="rec">● REC</span>
+          <span>CAM-04 · Stobie SAPN-2231</span>
+          <span id="camModel">Nemotron 3 Nano Omni · Jetson</span>
+        </div>
+        <div class="cam-foot">
+          <span id="camTime">—</span>
+          <span id="camFps">29.7 fps · 1080p</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap">
+        <button class="btn primary" id="simBtn">▶ Simulate flood event</button>
+        <button class="btn" id="resetBtn">↺ Reset scene</button>
+      </div>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card">
+        <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">Scene understanding</h4>
+        <p class="note" style="margin-bottom:14px">Live caption generated on-device — no cloud round-trip.</p>
+        <div style="font-family:'Space Mono';font-size:13px;line-height:1.65;color:#cfeaec;min-height:74px;background:var(--ink);border:1px solid var(--line);border-radius:11px;padding:14px" id="caption">
+          “Dry asphalt intersection, light traffic. Two vehicles travelling north on Victoria Parade. No standing water. Drainage grate clear. Conditions nominal.”
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Detection confidence</h4>
+        <div class="infer" id="infer">
+          <div class="ir"><span class="nl">Standing water</span><span class="bar"><i class="fill" style="width:4%"></i></span><span class="pc">4%</span></div>
+          <div class="ir"><span class="nl">Water over kerb</span><span class="bar"><i class="fill" style="width:1%"></i></span><span class="pc">1%</span></div>
+          <div class="ir"><span class="nl">Vehicle in water</span><span class="bar"><i class="fill" style="width:0%"></i></span><span class="pc">0%</span></div>
+          <div class="ir"><span class="nl">Person near water</span><span class="bar"><i class="fill" style="width:0%"></i></span><span class="pc">0%</span></div>
+          <div class="ir"><span class="nl">Debris / blockage</span><span class="bar"><i class="fill" style="width:3%"></i></span><span class="pc">3%</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card glow" style="margin-top:18px">
+    <h4 style="font-family:'Fraunces';font-weight:600;font-size:18px;margin-bottom:16px">Edge inference pipeline</h4>
+    <div class="pipe">
+      <div class="pstep"><div class="pn">01 · CAPTURE</div><h5>Pole camera</h5><p>1080p @ 30fps on SAPN stobie pole. Privacy mask applied to private property at source.</p><span class="arrow">→</span></div>
+      <div class="pstep"><div class="pn">02 · ENCODE</div><h5>Conv3D tubelet</h5><p>Frame pairs fused into tubelets — halves vision tokens, enabling real-time video on Jetson.</p><span class="arrow">→</span></div>
+      <div class="pstep"><div class="pn">03 · REASON</div><h5>Nemotron NIM</h5><p>30B-A3B hybrid-MoE infers scene state &amp; emits structured JSON + caption. 256K context.</p><span class="arrow">→</span></div>
+      <div class="pstep"><div class="pn">04 · FUSE</div><h5>Sensor agreement</h5><p>Vision confidence cross-checked against pit level &amp; rainfall before any tier escalation.</p><span class="arrow">→</span></div>
+      <div class="pstep"><div class="pn">05 · ACT</div><h5>Alert &amp; log</h5><p>Only structured events + key frames leave the edge. Raw video stays local, sovereign.</p></div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:12px">Why a VLM, not classic CV</h4>
+      <p style="font-size:13px;line-height:1.6;color:#bfe4e7">Traditional object detection answers <em>“is there a car?”</em>. A vision-language model answers <em>“is a car stalled in rising water with a person beside it?”</em> — the question that actually drives an SES response. Nemotron generalises to rare, unscripted flood scenes without bespoke training data for each one.</p>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Edge deployment</h4>
+      <div class="spec">
+        <div class="sr"><span class="k">Model</span><span class="v"><b>Nemotron 3 Nano Omni</b></span></div>
+        <div class="sr"><span class="k">Hardware</span><span class="v">NVIDIA Jetson @ pole</span></div>
+        <div class="sr"><span class="k">Serving</span><span class="v">NVIDIA NIM microservice</span></div>
+        <div class="sr"><span class="k">Modalities</span><span class="v">Video · image · audio</span></div>
+        <div class="sr"><span class="k">Data leaving site</span><span class="v"><b>Events + key frames only</b></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:12px">Privacy by design</h4>
+      <p style="font-size:13px;line-height:1.6;color:#bfe4e7">No continuous video leaves the pole. Faces &amp; number-plates are blurred at capture; private-property regions are masked. Council receives flood-relevant events and evidentiary key frames — aligning with SA privacy expectations and the third-party IS Questionnaire.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PREDICTIVE & ALERTS ============ -->
+<section class="panel" id="predict">
+  <div class="sec-head">
+    <h2><span class="num">03</span>Predictive Warning &amp; Community Alerting</h2>
+    <p>From detection to a resident's phone — escalation tiers tuned with Council &amp; SES, with predictive lead time from BoM and FloodHub.</p>
+  </div>
+
+  <div class="grid g3">
+    <div class="card span2">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Live alert console</h4>
+      <div class="console" id="console"></div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Escalation tiers</h4>
+      <div class="tiers">
+        <div class="tier t1"><div class="lvl">1</div><div><h5>Watch</h5><p>Rainfall + forecast indicate elevated risk. Council dashboard flag; no public alert.</p></div></div>
+        <div class="tier t2"><div class="lvl">2</div><div><h5>Advise</h5><p>Water approaching kerb &amp; Nemotron confirms sheeting. SMS/email to opted-in residents + SES feed.</p></div></div>
+        <div class="tier t3"><div class="lvl">3</div><div><h5>Act</h5><p>Road inundation confirmed by sensor + vision. Push alert, Alert SA hand-off, optional VMS / siren.</p></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g3" style="margin-top:18px">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Channels</h4>
+      <div class="spec">
+        <div class="sr"><span class="k">Residents</span><span class="v">SMS · email · web app</span></div>
+        <div class="sr"><span class="k">Council ops</span><span class="v">Meridian dashboard + API</span></div>
+        <div class="sr"><span class="k">Emergency</span><span class="v">SES feed · Alert SA</span></div>
+        <div class="sr"><span class="k">Roadside</span><span class="v">Optional VMS / beacon</span></div>
+        <div class="sr"><span class="k">Accessibility</span><span class="v"><b>Multi-language · WCAG</b></span></div>
+      </div>
+    </div>
+    <div class="card span2">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">Predictive lead time</h4>
+      <p class="note" style="margin-bottom:16px">Rainfall nowcast + FloodHub inundation modelling extend warning beyond what a bare sensor sees at the pit — the difference between reacting and preparing.</p>
+      <div class="kgrid">
+        <div class="k2"><b>+90 min</b>Median predictive lead before kerb overtopping</div>
+        <div class="k2"><b>&lt; 8 s</b>Sensor reading to alert evaluation</div>
+        <div class="k2"><b>3-way</b>Sensor · vision · forecast consensus before Tier-3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ DATA & INTEGRATION (C4) ============ -->
+<section class="panel" id="data">
+  <div class="sec-head">
+    <h2><span class="num">04</span>Data, Integration &amp; Cybersecurity</h2>
+    <p>Return Schedule C4. Sovereign data, open protocols and the integrations Council named in the brief.</p>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:18px">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Connected systems</h4>
+      <div class="grid" style="gap:10px">
+        <div class="intg"><div class="ico">BoM</div><div><h5>Bureau of Meteorology</h5><p>Radar nowcast · forecast API</p></div><span class="st on">Live</span></div>
+        <div class="intg"><div class="ico">FH</div><div><h5>Google FloodHub</h5><p>Inundation modelling</p></div><span class="st on">Live</span></div>
+        <div class="intg"><div class="ico">SES</div><div><h5>SES · Alert SA</h5><p>Emergency hand-off feed</p></div><span class="st dev">Pilot</span></div>
+        <div class="intg"><div class="ico">SAW</div><div><h5>SA Water telemetry</h5><p>Network correlation</p></div><span class="st dev">Pilot</span></div>
+        <div class="intg"><div class="ico">DEW</div><div><h5>DEW datasets</h5><p>Environmental context</p></div><span class="st dev">Pilot</span></div>
+        <div class="intg"><div class="ico">CoCS</div><div><h5>Council rainfall gauges</h5><p>Stormwater asset register</p></div><span class="st on">Live</span></div>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="card">
+        <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Communications</h4>
+        <div class="spec">
+          <div class="sr"><span class="k">Primary</span><span class="v"><b>LoRaWAN</b> (long-range, low-power)</span></div>
+          <div class="sr"><span class="k">Failover</span><span class="v">NB-IoT / 4G</span></div>
+          <div class="sr"><span class="k">Video uplink</span><span class="v">4G/5G — events only</span></div>
+          <div class="sr"><span class="k">Battery + solar life</span><span class="v">5+ yr sensor design</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Cybersecurity &amp; sovereignty</h4>
+        <div class="spec">
+          <div class="sr"><span class="k">Hosting</span><span class="v"><b>Australian data residency</b></span></div>
+          <div class="sr"><span class="k">Transport</span><span class="v">TLS 1.3 · device certificates</span></div>
+          <div class="sr"><span class="k">At rest</span><span class="v">Encrypted · post-quantum roadmap</span></div>
+          <div class="sr"><span class="k">Architecture</span><span class="v">Agentic, edge-first</span></div>
+          <div class="sr"><span class="k">Standards</span><span class="v">ISO 27001 aligned · IS Questionnaire ready</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">Data ownership &amp; access</h4>
+    <p class="lead" style="font-size:14px">All flood data generated at the pilot is <span class="hl">owned by the City of Charles Sturt</span>, accessible through an open API and exportable for SA Water, DEW, Geoscience Australia, CSIRO and SmartSat CRC research collaboration. Meridian retains no exclusive lock on Council data; raw video never leaves the edge except as evidentiary key frames.</p>
+  </div>
+</section>
+
+<!-- ============ SOLUTION & QUALITY (C6) ============ -->
+<section class="panel" id="solution">
+  <div class="sec-head">
+    <h2><span class="num">05</span>Quality of Product, Solution &amp; Technical Capability</h2>
+    <p>Return Schedule C6. Hardware, redundancy, SLAs and the layered detection stack.</p>
+  </div>
+
+  <div class="grid g3" style="margin-bottom:18px">
+    <div class="card glow"><div class="kpi"><div class="lbl">Detection layers</div><div class="val">3</div><div class="delta flat">Sensor · Vision · Forecast</div></div></div>
+    <div class="card glow"><div class="kpi"><div class="lbl">Target uptime SLA</div><div class="val">99.9<em>%</em></div><div class="delta up">Platform availability</div></div></div>
+    <div class="card glow"><div class="kpi"><div class="lbl">Sensor lifespan</div><div class="val">5+<em>yr</em></div><div class="delta up">IP-rated · field-proven</div></div></div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">The detection stack</h4>
+      <div class="spec">
+        <div class="sr"><span class="k">SensAI water-level</span><span class="v">Pit / kerb · &lt;5mm resolution</span></div>
+        <div class="sr"><span class="k">Surface flooding</span><span class="v">Nemotron vision confirm</span></div>
+        <div class="sr"><span class="k">Rainfall</span><span class="v">On-site gauge + BoM radar</span></div>
+        <div class="sr"><span class="k">Prediction</span><span class="v">FloodHub inundation model</span></div>
+        <div class="sr"><span class="k">Consensus engine</span><span class="v"><b>Multi-source agreement</b></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Service levels &amp; support</h4>
+      <div class="spec">
+        <div class="sr"><span class="k">Platform availability</span><span class="v">99.9% SLA</span></div>
+        <div class="sr"><span class="k">Critical fault response</span><span class="v"><b>≤ 4 business hrs</b></span></div>
+        <div class="sr"><span class="k">Field rectification</span><span class="v">≤ 2 business days</span></div>
+        <div class="sr"><span class="k">Calibration</span><span class="v">Scheduled + remote OTA</span></div>
+        <div class="sr"><span class="k">Reporting</span><span class="v">Weekly + monthly review</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:12px">Resilience &amp; redundancy</h4>
+    <div class="grid g3">
+      <div class="k2"><b>Dual comms</b>LoRaWAN primary with NB-IoT/4G failover on every node</div>
+      <div class="k2"><b>Edge autonomy</b>Nemotron + thresholds run locally if the network drops</div>
+      <div class="k2"><b>Solar + battery</b>5-year power design survives extended grid outage</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ METHODOLOGY (C2) ============ -->
+<section class="panel" id="delivery">
+  <div class="sec-head">
+    <h2><span class="num">06</span>Methodology &amp; Implementation</h2>
+    <p>Return Schedule C2. A 10-week pilot deployment, then 12 months of monitoring &amp; evaluation.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">Pilot deployment program — Phase 1 (indicative, weeks)</h4>
+    <p class="note" style="margin-bottom:18px">From acceptance to practical completion at Recreation Pde × Victoria Pde. SAPN approval pathway runs in parallel from week 1.</p>
+    <div class="gantt" id="gantt"></div>
+    <div class="gaxis">
+      <div>Week</div>
+      <div class="ax"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Approval &amp; compliance pathway</h4>
+      <p style="font-size:13px;line-height:1.6;color:#bfe4e7">Section 222 LG Act road permit; PDI Act 2016 &amp; Electricity Safety Act 1996 approvals where applicable; SAPN formal sign-off for stobie-pole mounts (building on the in-principle support already noted in the brief). Job-specific SWMS approved before any on-site works under WHS Regulation 293.</p>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Phase 2 — Monitoring &amp; evaluation (12 months)</h4>
+      <p style="font-size:13px;line-height:1.6;color:#bfe4e7">Monthly effectiveness reviews against agreed KPIs: detection accuracy, false-positive rate, alert lead time, community reach and uptime. A close-out report assesses suitability for rollout to further catchments and accession by City of Port Adelaide Enfield, City of Marion and other metro councils.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ PRICING ============ -->
+<section class="panel" id="pricing">
+  <div class="sec-head">
+    <h2><span class="num">07</span>Pricing &amp; Commercial Model</h2>
+    <p>Return Schedules D1–D3. Indicative, structured for fair comparison across CAPEX, subscription &amp; hybrid. GST exclusive.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:18px">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:6px">
+      <span class="phase-pill">PHASE 1 · PILOT DEPLOYMENT</span>
+      <span class="note" style="border:none;padding:0">Schedule D1 — Lump Sum</span>
+    </div>
+    <table class="ptable">
+      <thead><tr><th style="width:60px">Item</th><th>Task</th><th class="r">Price (excl. GST)</th></tr></thead>
+      <tbody>
+        <tr><td>1</td><td>Detailed design, SAPN/permit coordination &amp; SWMS</td><td class="r">$18,500</td></tr>
+        <tr><td>2</td><td>SensAI water-level sensors × 9 (supply)</td><td class="r">$31,400</td></tr>
+        <tr><td>3</td><td>Nemotron edge camera + Jetson unit (supply)</td><td class="r">$14,200</td></tr>
+        <tr><td>4</td><td>LoRaWAN gateway + comms infrastructure</td><td class="r">$9,800</td></tr>
+        <tr><td>5</td><td>Installation, mounting &amp; commissioning</td><td class="r">$22,600</td></tr>
+        <tr><td>6</td><td>Meridian platform configuration &amp; integrations</td><td class="r">$16,000</td></tr>
+        <tr><td>7</td><td>Community alert setup &amp; SES/Alert SA hand-off</td><td class="r">$7,500</td></tr>
+        <tr class="tot"><td></td><td>Total Phase 1 Lump Sum (excl. GST)</td><td class="r">$120,000</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <span class="phase-pill">PHASE 2 · MONITORING &amp; EVALUATION</span>
+      <table class="ptable" style="margin-top:10px">
+        <thead><tr><th>Task</th><th class="r">Unit</th><th class="r">Price</th></tr></thead>
+        <tbody>
+          <tr><td>Platform, hosting &amp; data (sovereign AU)</td><td class="r">/month</td><td class="r">$2,400</td></tr>
+          <tr><td>Maintenance, calibration &amp; OTA</td><td class="r">/month</td><td class="r">$1,300</td></tr>
+          <tr><td>Reporting &amp; effectiveness review</td><td class="r">/month</td><td class="r">$900</td></tr>
+          <tr class="tot"><td>12-month evaluation total</td><td class="r"></td><td class="r">$55,200</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:14px">Whole-of-life &amp; co-funding (D3)</h4>
+      <div class="spec">
+        <div class="sr"><span class="k">Phase 1 + 2 (Year 1)</span><span class="v"><b>$175,200</b> excl. GST</span></div>
+        <div class="sr"><span class="k">Subscription option</span><span class="v">Lower CAPEX, OPEX over 36 mo</span></div>
+        <div class="sr"><span class="k">Per-site scaling</span><span class="v">~$95k marginal / new site</span></div>
+        <div class="sr"><span class="k">Co-funding pathway</span><span class="v">Disaster Ready Fund eligible</span></div>
+        <div class="sr"><span class="k">Multi-council accession</span><span class="v">Shared platform — declining unit cost</span></div>
+      </div>
+      <p class="note" style="margin-top:14px">Indicative figures for demonstration. Final pricing to be lodged on the SA Tenders D1–D3 schedules with all stated assumptions.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TENDER FIT ============ -->
+<section class="panel" id="eval">
+  <div class="sec-head">
+    <h2><span class="num">08</span>Tender Fit &amp; Evaluation Alignment</h2>
+    <p>How Meridian maps to CCS058584's weighted criteria and the mandatory Return Schedules.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:18px">Weighted evaluation criteria</h4>
+      <div class="crit" id="crit"></div>
+    </div>
+    <div class="card">
+      <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:6px">Return Schedule coverage</h4>
+      <p class="note" style="margin-bottom:16px">Every Part 5 schedule addressed — incomplete submissions are deemed non-conforming.</p>
+      <div class="checklist">
+        <div class="chk"><span class="b">✓</span>Methodology <code>C2</code></div>
+        <div class="chk"><span class="b">✓</span>PMP / SWMS <code>C3</code></div>
+        <div class="chk"><span class="b">✓</span>Data &amp; Cyber <code>C4</code></div>
+        <div class="chk"><span class="b">✓</span>Product/Tech <code>C6</code></div>
+        <div class="chk"><span class="b">✓</span>Warranty <code>C7</code></div>
+        <div class="chk"><span class="b">✓</span>Subcontractors <code>C8</code></div>
+        <div class="chk"><span class="b">✓</span>Community <code>C9</code></div>
+        <div class="chk"><span class="b">✓</span>Project Risk <code>C10</code></div>
+        <div class="chk"><span class="b">✓</span>Innovation <code>C11</code></div>
+        <div class="chk"><span class="b">✓</span>Pricing <code>D1–D3</code></div>
+      </div>
+      <div class="card glow" style="margin-top:18px;background:rgba(18,112,127,.25)">
+        <h5 style="font-family:'Fraunces';font-weight:600;font-size:15px;margin-bottom:8px">Innovation differentiator (C11)</h5>
+        <p style="font-size:13px;line-height:1.6;color:#cfeaec">On-device <b>Nemotron</b> video reasoning is the capability competitors won't bring — context-aware confirmation that slashes false alerts and protects privacy by keeping raw video sovereign at the edge.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:18px">
+    <h4 style="font-family:'Fraunces';font-weight:600;font-size:16px;margin-bottom:12px">Community Vision 2040 alignment (C9)</h4>
+    <div class="grid g3">
+      <div class="k2"><b>Valuing Nature</b>Proactive catchment monitoring &amp; environmental data sharing</div>
+      <div class="k2"><b>Transforming City</b>Smart-city sensing on existing public assets</div>
+      <div class="k2"><b>Connecting &amp; Belonging</b>Early warning that lets neighbours protect each other</div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>Meridian Flood Intelligence</b> — demonstration application for City of Charles Sturt RFP <b>CCS058584</b> · Flood Detection &amp; Community Alert Systems · Semaphore Park pilot, West Lakes Catchment.<br>
+    Platform by <b>Matter IO Pty Ltd</b> (ABN 25 629 953 500) · SensAI hardware · Nemotron edge analytics on NVIDIA Jetson · BoM &amp; Google FloodHub predictive layer.
+    <div class="disclaim">Demonstration interface with simulated telemetry for tender illustration. Sensor readings, pricing and SLAs are indicative and to be confirmed in the formal Part 5 submission lodged via tenders.sa.gov.au before 2:00PM ACST, Tuesday 30 June 2026. Not affiliated with or endorsed by NVIDIA, Google or the Bureau of Meteorology.</div>
+  </div>
+</footer>
+
+<script>
+/* ---------- clock ---------- */
+function tick(){
+  const d=new Date();
+  const t=d.toLocaleTimeString('en-AU',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false});
+  document.getElementById('clock').textContent=t+' ACST';
+  const ct=document.getElementById('camTime'); if(ct) ct.textContent=d.toLocaleString('en-AU',{day:'2-digit',month:'short'})+' · '+t;
+}
+setInterval(tick,1000); tick();
+
+/* ---------- tabs ---------- */
+document.getElementById('tabbar').addEventListener('click',e=>{
+  const b=e.target.closest('.tab'); if(!b) return;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.p).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+/* ---------- sensor network ---------- */
+const sensors=[
+  {id:'SEP-01',type:'Side Entry Pit',mount:'SEP',x:300,y:225,lvl:0.18,st:'ok',cam:false},
+  {id:'SEP-02',type:'Side Entry Pit',mount:'SEP',x:355,y:248,lvl:0.12,st:'ok',cam:false},
+  {id:'KRB-01',type:'Kerb / culvert',mount:'Kerb',x:230,y:270,lvl:0.09,st:'ok',cam:false},
+  {id:'KRB-02',type:'Kerb / culvert',mount:'Kerb',x:420,y:235,lvl:0.07,st:'ok',cam:false},
+  {id:'POL-01',type:'Streetlight luminaire',mount:'Pole',x:300,y:120,lvl:0.04,st:'ok',cam:false},
+  {id:'POL-02',type:'Streetlight luminaire',mount:'Pole',x:480,y:255,lvl:0.05,st:'ok',cam:false},
+  {id:'CAM-04',type:'Nemotron camera',mount:'SAPN stobie',x:318,y:330,lvl:0.15,st:'cam',cam:true},
+  {id:'RNG-01',type:'Rainfall gauge',mount:'Pole',x:160,y:300,lvl:0.00,st:'ok',cam:false},
+  {id:'SEP-03',type:'Side Entry Pit',mount:'SEP',x:330,y:300,lvl:0.20,st:'ok',cam:false},
+];
+const colFor=s=>s.cam?'var(--aqua-bright)':s.st==='crit'?'var(--coral)':s.st==='warn'?'var(--amber)':'var(--lime)';
+function drawNodes(){
+  const g=document.getElementById('nodes'); g.innerHTML='';
+  sensors.forEach(s=>{
+    const c=colFor(s);
+    const grp=document.createElementNS('http://www.w3.org/2000/svg','g');
+    grp.setAttribute('class','node');
+    grp.innerHTML=`<circle cx="${s.x}" cy="${s.y}" r="6" fill="${c}" opacity=".3" class="ripple"></circle>
+      <circle class="node-core" cx="${s.x}" cy="${s.y}" r="6" fill="${c}" stroke="#06181d" stroke-width="2"></circle>
+      ${s.cam?`<rect x="${s.x-9}" y="${s.y-9}" width="18" height="18" rx="4" fill="none" stroke="${c}" stroke-width="1.4" opacity=".7"></rect>`:''}`;
+    grp.querySelector('.node-core').innerHTML=`<title>${s.id} · ${s.type} · ${s.lvl.toFixed(2)}m</title>`;
+    g.appendChild(grp);
+  });
+}
+function drawList(){
+  const l=document.getElementById('sensorList'); l.innerHTML='';
+  sensors.forEach(s=>{
+    const c=colFor(s);
+    const r=document.createElement('div'); r.className='srow';
+    r.innerHTML=`<span class="pip" style="background:${c}"></span>
+      <div><div class="nm">${s.id}</div><div class="sub">${s.type} · ${s.mount}</div></div>
+      <div class="rd"><b>${s.cam?'▣':s.lvl.toFixed(2)+'m'}</b><small>${s.cam?'vision':'level'}</small></div>`;
+    l.appendChild(r);
+  });
+}
+drawNodes(); drawList();
+
+/* ---------- trend chart ---------- */
+function buildTrend(){
+  const svg=document.getElementById('trend'); if(!svg) return;
+  const W=760,H=220,pad=30;
+  let lvl=[],rain=[];
+  let lv=0.05, rn=4;
+  for(let i=0;i<48;i++){
+    rn=Math.max(0,rn+(Math.random()-0.45)*3 + (i>20&&i<40?2.2:0));
+    lv=Math.max(0.02, lv + (rn-6)*0.004 + (Math.random()-0.5)*0.006);
+    rain.push(rn); lvl.push(lv);
+  }
+  const maxL=Math.max(...lvl,0.4), maxR=Math.max(...rain,20);
+  const X=i=>pad+(i/(47))*(W-pad*2);
+  const YL=v=>H-pad-(v/maxL)*(H-pad*2);
+  const YR=v=>H-pad-(v/maxR)*(H-pad*2);
+  let grid='';
+  for(let k=0;k<=4;k++){const y=pad+(k/4)*(H-pad*2);grid+=`<line x1="${pad}" y1="${y}" x2="${W-pad}" y2="${y}" stroke="rgba(63,199,212,.08)"/>`;}
+  // predicted band (last 12 pts widening)
+  let bandT='',bandB='';
+  for(let i=36;i<48;i++){const w=(i-36)*0.004; bandT+=`${X(i)},${YL(lvl[i]+w)} `; }
+  for(let i=47;i>=36;i--){const w=(i-36)*0.004; bandB+=`${X(i)},${YL(Math.max(0.02,lvl[i]-w))} `; }
+  const rainPath='M '+rain.map((v,i)=>`${X(i)} ${YR(v)}`).join(' L ');
+  const lvlPath='M '+lvl.map((v,i)=>`${X(i)} ${YL(v)}`).join(' L ');
+  svg.innerHTML=`${grid}
+    <polygon points="${bandT}${bandB}" fill="rgba(63,199,212,.12)"/>
+    <path d="${rainPath}" fill="none" stroke="var(--amber)" stroke-width="1.6" opacity=".8"/>
+    <path d="${lvlPath}" fill="none" stroke="var(--aqua-bright)" stroke-width="2.4"/>
+    <line x1="${X(36)}" y1="${pad}" x2="${X(36)}" y2="${H-pad}" stroke="var(--surf)" stroke-dasharray="3 4" opacity=".6"/>
+    <text x="${X(36)+6}" y="${pad+12}" fill="var(--surf)" font-family="Space Mono" font-size="9">forecast →</text>
+    <text x="${pad}" y="14" fill="#7d9aa0" font-family="Space Mono" font-size="9">level (m) / rainfall (mm/h)</text>`;
+}
+buildTrend();
+
+/* ---------- gantt ---------- */
+const tasks=[
+  {n:'Detailed design & survey',s:1,d:2,c:''},
+  {n:'SAPN approval & road permits',s:1,d:4,c:'amb'},
+  {n:'Procurement (sensors, Jetson)',s:2,d:3,c:''},
+  {n:'SWMS & traffic management',s:3,d:2,c:'amb'},
+  {n:'Installation & mounting',s:4,d:3,c:''},
+  {n:'Platform & integrations',s:4,d:3,c:'lim'},
+  {n:'Nemotron edge calibration',s:6,d:2,c:'lim'},
+  {n:'Alert config & SES hand-off',s:7,d:2,c:''},
+  {n:'Commissioning & testing',s:8,d:2,c:''},
+  {n:'Practical completion',s:10,d:1,c:'lim'},
+];
+function buildGantt(){
+  const g=document.getElementById('gantt'); if(!g) return;
+  g.innerHTML=tasks.map(t=>{
+    const left=((t.s-1)/12)*100, w=(t.d/12)*100;
+    return `<div class="gbar"><div class="gl">${t.n}</div>
+      <div class="gtrack"><div class="gfill ${t.c}" style="left:${left}%;width:${w}%">${t.d}w</div></div></div>`;
+  }).join('');
+}
+buildGantt();
+
+/* ---------- evaluation criteria ---------- */
+const crit=[
+  {n:'Methodology & Implementation',w:25,desc:'10-week staged pilot, SAPN pathway, existing-asset mounting, SWMS.'},
+  {n:'Quality of Product & Technical',w:25,desc:'3-layer detection, 99.9% SLA, Nemotron edge confirmation, redundancy.'},
+  {n:'Pricing (value for money)',w:25,desc:'Structured CAPEX/subscription/hybrid; declining cost on multi-council scale.'},
+  {n:'Experience & Capability',w:10,desc:'1,500+ sensors across 15+ AU councils; flagship City of Monash deployment.'},
+  {n:'Data, Integration & Cybersecurity',w:10,desc:'BoM, FloodHub, SES; sovereign AU data; open API; ISO 27001 aligned.'},
+  {n:'Community Benefit & Alignment',w:5,desc:'Multi-channel alerting; Community Vision 2040 across all three themes.'},
+];
+function buildCrit(){
+  const c=document.getElementById('crit'); if(!c) return;
+  c.innerHTML=crit.map(x=>`<div class="critrow">
+    <div class="top"><h5>${x.n}</h5><span class="w">${x.w}%</span></div>
+    <div class="track"><div class="meter" style="width:0%" data-w="${x.w*4}"></div></div>
+    <p>${x.desc}</p></div>`).join('');
+  // animate when eval panel opens
+}
+buildCrit();
+function animateCrit(){document.querySelectorAll('#crit .meter').forEach(m=>{m.style.width=m.dataset.w+'%';});}
+document.getElementById('tabbar').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b&&b.dataset.p==='eval'){setTimeout(animateCrit,150);}});
+
+/* ---------- live alert console ---------- */
+const consoleEl=document.getElementById('console');
+let logSeq=0;
+function log(level,src,msg){
+  if(!consoleEl) return;
+  const d=new Date().toLocaleTimeString('en-AU',{hour12:false});
+  const line=document.createElement('div');
+  line.className='logline '+level;
+  line.style.animationDelay=(0)+'s';
+  line.innerHTML=`<span class="t">${d}</span> <span class="src">[${src}]</span> <span class="m">${msg}</span>`;
+  consoleEl.appendChild(line);
+  consoleEl.scrollTop=consoleEl.scrollHeight;
+  while(consoleEl.children.length>60) consoleEl.removeChild(consoleEl.firstChild);
+}
+const seedLogs=[
+  ['info','BoM','Radar nowcast ingested — 12mm/h over West Lakes catchment, rising.'],
+  ['info','SEP-01','Pit level 0.18m · nominal · LoRaWAN RSSI -91dBm.'],
+  ['ok','MERIDIAN','3-source consensus: NOMINAL. Flood Risk Index 38/100 (Tier 1 Watch).'],
+  ['info','CAM-04','Nemotron scene: dry asphalt, light traffic, drain clear.'],
+  ['info','FloodHub','Inundation model refreshed · no overtopping in 90-min horizon.'],
+];
+let si=0;
+function seed(){ if(si<seedLogs.length){log(...seedLogs[si]); si++; setTimeout(seed,900);} else { setInterval(idleLog,7000);} }
+function idleLog(){
+  const opts=[
+    ['info','SEP-0'+(1+Math.floor(Math.random()*3)),'Level '+(0.05+Math.random()*0.18).toFixed(2)+'m · nominal.'],
+    ['info','BoM','Radar refresh — '+(8+Math.floor(Math.random()*8))+'mm/h, steady.'],
+    ['info','CAM-04','Nemotron: '+(Math.floor(Math.random()*4))+' vehicles / frame · no hazards.'],
+    ['ok','MERIDIAN','Heartbeat OK · 9/9 sensors online · uptime 99.94%.'],
+  ];
+  log(...opts[Math.floor(Math.random()*opts.length)]);
+}
+seed();
+
+/* ---------- KPI drift ---------- */
+function drift(){
+  const lvl=(0.16+Math.random()*0.06);
+  const rain=(10+Math.random()*6);
+  const risk=Math.round(34+Math.random()*8);
+  const kL=document.getElementById('kLevel'); if(kL) kL.innerHTML=lvl.toFixed(2)+' <em>m</em>';
+  const kR=document.getElementById('kRain'); if(kR) kR.innerHTML=Math.round(rain)+' <em>mm/h</em>';
+  const kRi=document.getElementById('kRisk'); if(kRi) kRi.innerHTML=risk+'<em>/100</em>';
+}
+setInterval(drift,5000);
+
+/* ====================================================
+   NEMOTRON FLOOD SIMULATION
+==================================================== */
+const camWater=document.getElementById('camWater');
+const scan=document.getElementById('scan');
+const caption=document.getElementById('caption');
+const inferEl=document.getElementById('infer');
+let simRunning=false, simTimer=null;
+
+const captions=[
+ "Dry asphalt intersection, light traffic. Two vehicles travelling north on Victoria Parade. No standing water. Drainage grate clear. Conditions nominal.",
+ "Light surface wetting beginning at the kerb line on Recreation Parade. Drainage still flowing. One vehicle passing. Monitoring — no hazard.",
+ "Standing water forming over the side-entry pit; sheeting across the southern kerb. Traffic slowing. Water level rising steadily. Advise threshold approaching.",
+ "Water now covering the road surface across the intersection. A sedan is moving slowly through ~20cm of water. No persons on foot detected. Escalation recommended.",
+ "Vehicle appears STALLED in floodwater mid-intersection. Water above wheel arches. This is a life-safety hazard — Tier 3 ACT conditions confirmed by vision and pit sensor."
+];
+const inferStages=[
+ [['Standing water',4],['Water over kerb',1],['Vehicle in water',0],['Person near water',0],['Debris / blockage',3]],
+ [['Standing water',22],['Water over kerb',31],['Vehicle in water',2],['Person near water',0],['Debris / blockage',6]],
+ [['Standing water',61],['Water over kerb',58],['Vehicle in water',9],['Person near water',1],['Debris / blockage',12]],
+ [['Standing water',88],['Water over kerb',84],['Vehicle in water',71],['Person near water',3],['Debris / blockage',18]],
+ [['Standing water',97],['Water over kerb',95],['Vehicle in water',93],['Person near water',6],['Debris / blockage',24]],
+];
+const waterH=[0,8,26,46,62];
+const boxes=[
+ [],
+ [{c:'',t:'water 0.31',x:8,y:64,w:30,h:14}],
+ [{c:'veh',t:'vehicle 0.92',x:40,y:54,w:24,h:18},{c:'',t:'water 0.74',x:6,y:62,w:80,h:30}],
+ [{c:'veh',t:'vehicle·slow 0.88',x:38,y:50,w:26,h:20},{c:'haz',t:'water-on-road 0.91',x:4,y:56,w:88,h:38}],
+ [{c:'haz',t:'STALLED VEHICLE 0.93',x:36,y:46,w:30,h:24},{c:'haz',t:'deep-water 0.97',x:2,y:50,w:92,h:46}],
+];
+function setStage(k){
+  camWater.style.height=waterH[k]+'%';
+  caption.textContent='“'+captions[k]+'”';
+  // confidence bars
+  inferEl.innerHTML=inferStages[k].map(([n,v])=>`<div class="ir"><span class="nl">${n}</span><span class="bar"><i class="fill" style="width:${v}%"></i></span><span class="pc">${v}%</span></div>`).join('');
+  // boxes
+  scan.innerHTML=boxes[k].map(b=>`<div class="bbox ${b.c}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%"><b>${b.t}</b></div>`).join('');
+  // logs + scene
+  if(k===0){}
+  else if(k===1){log('info','CAM-04','Nemotron: surface wetting at kerb — confidence 31%. No escalation.');}
+  else if(k===2){log('warn','CAM-04','Nemotron: standing water over SEP-01 (61%). Cross-check pit sensor…');
+                 log('warn','MERIDIAN','Tier 2 ADVISE — vision + pit agree. SMS to opted-in residents + SES feed.');}
+  else if(k===3){log('warn','CAM-04','Nemotron: water across road surface (88%), vehicle moving slowly.');}
+  else if(k===4){log('crit','CAM-04','Nemotron: STALLED VEHICLE in deep water (93%). LIFE-SAFETY.');
+                 log('crit','MERIDIAN','TIER 3 ACT — 3-source consensus. Push alert + Alert SA hand-off + VMS.');}
+  // map node colour shift
+  if(k>=2){sensors.find(s=>s.id==='SEP-01').st='warn';sensors.find(s=>s.id==='SEP-03').st='warn';}
+  if(k>=3){sensors.find(s=>s.id==='SEP-01').st='crit';sensors.find(s=>s.id==='CAM-04').st='cam';}
+}
+function runSim(){
+  if(simRunning) return; simRunning=true;
+  const btn=document.getElementById('simBtn'); btn.textContent='● Event in progress…'; btn.classList.add('coral');
+  log('warn','BoM','⚠ Intense cell over catchment — 48mm/h. FloodHub flags overtopping risk.');
+  let k=0;
+  setStage(0);
+  simTimer=setInterval(()=>{
+    k++;
+    if(k>4){clearInterval(simTimer); btn.textContent='▶ Simulate flood event'; btn.classList.remove('coral'); simRunning=false; return;}
+    setStage(k);
+  },2600);
+}
+function resetScene(){
+  clearInterval(simTimer); simRunning=false;
+  const btn=document.getElementById('simBtn'); btn.textContent='▶ Simulate flood event'; btn.classList.remove('coral');
+  sensors.forEach(s=>{ if(s.id==='CAM-04'){s.st='cam'} else {s.st='ok'} });
+  setStage(0);
+  log('ok','MERIDIAN','Scene reset · returning to NOMINAL · Tier 1 Watch.');
+}
+document.getElementById('simBtn').addEventListener('click',runSim);
+document.getElementById('resetBtn').addEventListener('click',resetScene);
+
+/* scanning sweep line on camera */
+let sweepDir=1,sweepPos=0;
+setInterval(()=>{
+  sweepPos+=sweepDir*2;
+  if(sweepPos>100||sweepPos<0)sweepDir*=-1;
+},60);
+</script>
+</body>
+</html>
